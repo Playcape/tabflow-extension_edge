@@ -192,9 +192,11 @@ test('stained glass reads a brand colour from a site icon', async () => {
   near(youtube.h, rgbToOklch(255, 0, 0).h, 12, 'red brand hue');
   assert.deepEqual(dominantTone(icon([...fill(300, [20, 20, 20]), ...fill(200, [250, 250, 250])])), { h: 0, c: 0 }, 'black/white icon is mono');
   assert.equal(dominantTone(icon(fill(50, [255, 0, 0, 0]))), null, 'fully transparent icon');
-  // Google's G: four strong, distinct hues → multi-colour clear glass, no single pick.
-  const google = dominantTone(icon([...fill(120, [234, 67, 53]), ...fill(110, [66, 133, 244]), ...fill(80, [251, 188, 5]), ...fill(90, [52, 168, 83]), ...fill(100, [255, 255, 255])]));
-  assert.equal(google.c, 0);
+  // Google's G: four strong, distinct hues → the pane takes the dominant colour (red here),
+  // and all hues are kept for a shiny card.
+  const google = dominantTone(icon([...fill(160, [234, 67, 53]), ...fill(110, [66, 133, 244]), ...fill(80, [251, 188, 5]), ...fill(90, [52, 168, 83]), ...fill(100, [255, 255, 255])]));
+  assert.ok(google.c > 0, 'multi-colour logo still gets a colour');
+  near(google.h, rgbToOklch(234, 67, 53).h, 15, 'dominant colour of the logo');
   assert.ok(google.multi.length >= 3 && google.multi.length <= 4, `multi hues: ${google.multi}`);
   // Two-colour logos keep their dominant colour.
   assert.ok(dominantTone(icon([...fill(300, [255, 85, 0]), ...fill(150, [255, 255, 255])])).c > 0);

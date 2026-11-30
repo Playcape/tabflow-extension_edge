@@ -7,6 +7,7 @@
 
 import { q } from '../../common/util.js';
 import { THEMES, fontStackFor } from '../../common/themes.js';
+import { IS_FIREFOX } from '../../common/ext.js';
 import { settings } from '../store.js';
 import { registerRenderer } from './bus.js';
 import { applyDesign, initDesign } from './design.js';
@@ -108,6 +109,8 @@ export function applyAppearance() {
   document.body.dataset.scene = s.glassScene;
   document.body.classList.toggle('glass-rail', !!s.glassmorphism && !!s.glassRail);
   document.body.classList.toggle('glass-covers', !!s.glassmorphism && !!s.glassCovers);
+  // Engine hint for rendering-cost tweaks (see the Firefox section in modes/glass.css).
+  document.body.classList.toggle('engine-gecko', IS_FIREFOX);
   root.style.setProperty('--gl-blur', `${s.glassBlur}px`);
   root.style.setProperty('--gl-frost', String(s.glassFrost / 100));
   document.body.classList.toggle('fx-animated-bg', !!s.animatedBg);
