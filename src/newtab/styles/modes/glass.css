@@ -21,7 +21,9 @@ body[data-design="glass"] {
   --lq-spec: linear-gradient(140deg, rgba(255,255,255,.5), rgba(255,255,255,.12) 22%, rgba(255,255,255,0) 46%, rgba(255,255,255,0) 64%, rgba(255,255,255,.22));
   /* Standard material: the content layer. */
   --mt-fill: rgba(16, 16, 26, calc(.16 + var(--gl-frost, .4) * .42));
-  --mt-filter: blur(calc(var(--gl-blur, 24px) * .75)) saturate(140%);
+  /* Lighter than the navigation glass: half the blur, no saturate pass — there
+     are many content surfaces and each is re-blurred whenever the scene moves. */
+  --mt-filter: blur(calc(var(--gl-blur, 24px) * .5));
   --mt-line: rgba(255,255,255,.07);
   --mt-drop: 0 14px 34px -28px rgba(0,0,0,.7);
   /* Vibrant fills, used on top of either material. */
@@ -314,7 +316,7 @@ body[data-design="glass"][data-view="collections"] .workspace-greeting:not(:empt
 }
 body[data-design="glass"] .workspace-metrics > span:nth-child(1) { --gl-metric-tone: linear-gradient(145deg, #f2c46d, #c98a2e); --gl-metric-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='7' height='7' rx='1.5'/%3E%3Crect x='14' y='3' width='7' height='7' rx='1.5'/%3E%3Crect x='3' y='14' width='7' height='7' rx='1.5'/%3E%3Crect x='14' y='14' width='7' height='7' rx='1.5'/%3E%3C/svg%3E"); }
 body[data-design="glass"] .workspace-metrics > span:nth-child(2) { --gl-metric-tone: linear-gradient(145deg, #5fd3a0, #24966a); --gl-metric-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z'/%3E%3C/svg%3E"); }
-body[data-design="glass"] .workspace-metrics > span:nth-child(3) { --gl-metric-tone: linear-gradient(145deg, #7aa7ff, #3d6fe0); --gl-metric-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 17v5'/%3E%3Cpath d='M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z'/%3E%3C/svg%3E"); }
+body[data-design="glass"] .workspace-metrics > span:nth-child(3) { --gl-metric-tone: conic-gradient(from 200deg, #ff9ad5, #ffd36e, #8ef0c0, #7cc7ff, #c49bff, #ff9ad5); --gl-metric-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z'/%3E%3C/svg%3E"); }
 
 /* ---------- collections: content layer on a full-width dashboard grid ---------- */
 body[data-design="glass"] #collections-area {
@@ -362,8 +364,38 @@ body[data-design="glass"] .tab-card {
 }
 body[data-design="glass"] .tab-card:hover, body[data-design="glass"] .tab-card:focus-visible { z-index: 2; background: var(--fill-2); box-shadow: 0 16px 30px -22px rgba(0,0,0,.7); }
 body[data-design="glass"]:not(.effects-static) .tab-card:hover { transform: translateY(-2px); }
-body[data-design="glass"] .tab-card.pinned { border-color: rgba(var(--accent-rgb), .45); }
-body[data-design="glass"] .tab-card.pinned::before { display: none; }
+/* ✨ Shiny (TabFlow's pin, like a shiny Pokémon): iridescent glass with a
+   rainbow rim and a few sparkles. Static — the shimmer only sweeps once on
+   hover, so shiny cards cost nothing while you're not pointing at them.
+   The opaque padding-box base keeps the rim gradient from showing through. */
+body[data-design="glass"] .tab-card.pinned,
+body[data-design="glass"].glass-stained .tab-card.pinned[data-tone-ic] {
+  border: 1.5px solid transparent;
+  background:
+    radial-gradient(120% 90% at 18% -12%, rgba(255,255,255,.3), transparent 55%) padding-box,
+    linear-gradient(125deg, oklch(.56 .13 350 / .92), oklch(.5 .12 285 / .9) 28%, oklch(.52 .11 210 / .9) 52%, oklch(.56 .12 155 / .9) 76%, oklch(.64 .12 85 / .92)) padding-box,
+    linear-gradient(#1b1a26, #1b1a26) padding-box,
+    conic-gradient(from 200deg, #ff9ad5, #ffd36e, #8ef0c0, #7cc7ff, #c49bff, #ff9ad5) border-box;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 0 0 1px rgba(255,255,255,.06), 0 12px 30px -14px rgba(214,160,255,.6);
+}
+body[data-design="glass"] .tab-card.pinned::before,
+body[data-design="glass"].glass-stained .tab-card.pinned::before {
+  content: ''; display: block; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 1;
+  background:
+    radial-gradient(circle at 86% 20%, #fff 0 1.3px, rgba(255,255,255,.5) 1.6px, transparent 3px),
+    radial-gradient(circle at 76% 31%, rgba(255,255,255,.85) 0 .9px, transparent 2px),
+    radial-gradient(circle at 92% 40%, rgba(255,255,255,.75) 0 .8px, transparent 1.8px),
+    linear-gradient(115deg, transparent 32%, rgba(255,255,255,.26) 46%, transparent 60%);
+  background-size: auto, auto, auto, 260% 100%;
+  background-position: 0 0, 0 0, 0 0, 110% 0;
+  transition: background-position 900ms cubic-bezier(.2,.7,.2,1);
+}
+body[data-design="glass"] .tab-card.pinned:hover::before { background-position: 0 0, 0 0, 0 0, -10% 0; }
+body[data-design="glass"] .tab-card.pinned .card-title { color: #fff; text-shadow: 0 1px 2px rgba(40,0,60,.45); }
+body[data-design="glass"] .tab-card.pinned .card-url { color: rgba(255,255,255,.82); }
+body[data-design="glass"] .tab-card.pinned .card-pin-indicator,
+body[data-design="glass"].glass-stained.glass-covers .view-card .tab-card.pinned .card-pin-indicator { color: #ffe08a; filter: drop-shadow(0 0 4px rgba(255,220,140,.8)); }
+body[data-design="glass"].glass-covers .view-card .tab-card.pinned::after { display: none; } /* the shine replaces the cover band */
 body[data-design="glass"] .card-title { font-size: 12.5px; font-weight: 600; color: var(--text); }
 body[data-design="glass"] .view-card .card-title { min-height: calc(1.3em * 2); }
 body[data-design="glass"] .card-fav, body[data-design="glass"] .fav-fallback { border-radius: 7px; }

@@ -101,6 +101,12 @@ Linux, Node 22, Playwright Chromium (headless):
 - A scripted check with tainted site icons covers both paths. With the icon service reachable, cards take the service icon's colour. With it refusing, cards stay neutral and the one-time **Colour all cards** note appears. 39 Node regressions, UI and Collection suites passed.
 - Not verifiable here (host blocked): the real `t1.gstatic.com` fetch with the optional host permission in Firefox/Zen.
 
+## Performance and Shiny — 30 November 2026
+
+- Firefox lagged with the Live scene behind many blurred surfaces. A clear night kept a ~30 fps loop alive only for occasional shooting stars, and the star twinkle and water shimmer animated SVG, repainting whole layers. Measured in Chromium after the fix: about 0 animation frames in 2 s on a clear night (previously continuous), and 0 with the window in the background while snowing. The UI suite now asserts an idle night stays idle.
+- Pinning is renamed **Shiny** (✨ **Make it shiny**), with an iridescent Glass look and no continuous animation. Multi-colour logos are smoky glass again. 39 Node regressions, UI and Collection suites passed.
+- Not measured here: real Firefox frame times on the user's GPU.
+
 ## Remaining browser release checks
 
 Chrome, Firefox and Zen runtime certification remains manual. The installed consumer Chrome executable did not expose the loaded extension's service worker to this harness; it was not counted as a pass. Firefox/Zen package structure is checked separately, but their CSP, new-tab preferences and event background must still be exercised in those browsers. Use the generated `dist/zen` manifest.

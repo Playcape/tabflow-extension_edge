@@ -28,6 +28,8 @@ try {
     update(d => { const tabs = d.spaces[0].collections[0].tabs; tabs.splice(tabs.findIndex(t => t.id === 'icon-test'), 1); });
     return ok;
   }), true);
+  // Pinning is called "shiny": the card action offers it.
+  assert.ok(await page.locator('.tab-card .card-act-btn[aria-label="Make it shiny ✨"], .tab-card .card-act-btn[title="Make it shiny ✨"]').count() > 0);
   // Every id in the shell must be unique: duplicated settings panels once shipped controls that did nothing.
   assert.deepEqual(await page.evaluate(() => { const seen = new Set(), dup = []; for (const el of document.querySelectorAll('[id]')) { if (seen.has(el.id)) dup.push(el.id); seen.add(el.id); } return dup; }), []);
   await page.evaluate(async () => {
@@ -112,6 +114,11 @@ try {
   await page.locator('.scene-card .scene-pill', { hasText: 'Snow' }).click();
   assert.equal(await page.locator('.scene-live').getAttribute('data-weather'), 'snow');
   await page.screenshot({path:resolve(output,'glass-live-preview.png')});
+  // Performance: a clear night with nothing falling must not keep an animation-frame loop alive.
+  await page.evaluate(async () => { const m = await import('/newtab/scene/live.js'); m.setScenePreview({ minutes: 1380, season: 'winter', kind: 'clear' }); });
+  await page.waitForTimeout(300);
+  const idleFrames = await page.evaluate(() => new Promise(res => { let n = 0; const o = requestAnimationFrame; window.requestAnimationFrame = cb => { n++; return o(cb); }; setTimeout(() => { window.requestAnimationFrame = o; res(n); }, 1500); }));
+  assert.ok(idleFrames < 5, `idle scene requested ${idleFrames} frames`);
   await page.locator('.scene-card [data-key="live"]').click();
   assert.notEqual(await page.locator('.scene-live').getAttribute('data-weather'), 'snow');
   await page.keyboard.press('Escape');

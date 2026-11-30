@@ -8,7 +8,8 @@
 
 import { mix } from './sky.js';
 
-const FRAME_MS = 1000 / 31;
+const FRAME_MS = 1000 / 25; // ~24 fps is plenty for drifting snow, rain and leaves
+const SLOW_MS = 75;        // sustained frame gaps above this mean the device can't keep up
 const AREA = 1440 * 900;
 const LEAF_COLOURS = ['#d9822b', '#c4542a', '#e3b23c', '#a8442a', '#b86b2c'];
 const PETAL_COLOURS = ['#f8c6d8', '#f3b0c8', '#fde2ec'];
@@ -25,7 +26,6 @@ export class Particles {
     this.bolt = null;
     this.meteor = null;
     this.nextStrike = 0;
-    this.nextMeteor = 0;
     this.running = false;
     this.last = 0;
     this.raf = 0;
@@ -52,13 +52,29 @@ export class Particles {
     if (cfg.lightning && !before.lightning) this.nextStrike = performance.now() + rand(1500, 4000);
     this.populate();
     const animate = this.cfg.motion !== 'still' && this.busy();
-    if (animate && !document.hidden) this.start();
+    if (animate && !document.hidden && !this.paused) this.start();
     else { this.stop(); this.draw(); }
+    this.scheduleMeteor();
   }
 
+  /** Something is falling, flashing or glowing: only then does the frame loop run. */
   busy() {
     const c = this.cfg;
-    return c.rain > 0 || c.snow > 0 || c.leaves > .02 || c.petals > .02 || c.fireflies > .02 || c.lightning || c.stars > .5 || this.ripples.length > 0;
+    return c.rain > 0 || c.snow > 0 || c.leaves > .02 || c.petals > .02 || c.fireflies > .02 || c.lightning || this.ripples.length > 0 || !!this.meteor;
+  }
+
+  /* A clear night gets the odd shooting star. It wakes the loop just for its
+     own second instead of keeping a frame loop alive all night. */
+  scheduleMeteor() {
+    clearTimeout(this.meteorTimer);
+    if (this.cfg.stars <= .5 || this.cfg.motion !== 'full') return;
+    this.meteorTimer = setTimeout(() => {
+      if (!document.hidden && !this.paused && this.cfg.stars > .5 && this.cfg.motion === 'full') {
+        this.meteor = { x: rand(this.w * .1, this.w * .8), y: rand(this.h * .05, this.h * .3), t: 0, dx: rand(.8, 1) * (Math.random() < .5 ? -1 : 1) };
+        this.start();
+      }
+      this.scheduleMeteor();
+    }, rand(18000, 45000));
   }
 
   /** Scale each pool to its target size for the current area and motion level. */
@@ -97,9 +113,21 @@ export class Particles {
     }
   }
 
+  /* Average frame gap over ~3 seconds; persistent slowness calls onSlow once. */
+  watchPace(gap) {
+    if (gap > 1000) { this.pace = []; return; } // a pause (tab switch), not slowness
+    this.pace = this.pace ?? [];
+    this.pace.push(gap);
+    if (this.pace.length < 72) return;
+    const avg = this.pace.reduce((a, b) => a + b, 0) / this.pace.length;
+    this.pace = [];
+    if (avg > SLOW_MS) this.onSlow?.();
+  }
+
   start() {
     if (this.running) return;
     this.running = true;
+    this.pace = [];
     this.last = performance.now();
     this.raf = requestAnimationFrame(this.loop);
   }
@@ -117,10 +145,13 @@ export class Particles {
     if (!this.running) return;
     this.raf = requestAnimationFrame(this.loop);
     if (now - this.last < FRAME_MS) return;
+    this.watchPace(now - this.last);
     const dt = Math.min(.06, (now - this.last) / 1000);
     this.last = now;
     this.step(dt, now);
     this.draw();
+    // Nothing left to move (a shooting star has passed): let the browser rest.
+    if (!this.busy() && !this.flash) this.stop();
   }
 
   step(dt, now) {
@@ -166,13 +197,7 @@ export class Particles {
       this.flash = Math.max(0, this.flash - dt * 4.5);
       if (this.flash < .45) this.bolt = null;
     }
-    if (cfg.stars > .5 && cfg.motion === 'full') {
-      if (!this.meteor && now >= this.nextMeteor) {
-        if (this.nextMeteor) this.meteor = { x: rand(w * .1, w * .8), y: rand(h * .05, h * .3), t: 0, dx: rand(.8, 1) * (Math.random() < .5 ? -1 : 1) };
-        this.nextMeteor = now + rand(18000, 45000);
-      }
-      if (this.meteor && (this.meteor.t += dt) > .9) this.meteor = null;
-    }
+    if (this.meteor && (this.meteor.t += dt) > .9) this.meteor = null;
   }
 
   makeBolt() {
@@ -266,6 +291,7 @@ export class Particles {
   }
 
   destroy() {
+    clearTimeout(this.meteorTimer);
     this.stop();
     for (const pool of Object.values(this.pools)) pool.length = 0;
     this.ripples = [];

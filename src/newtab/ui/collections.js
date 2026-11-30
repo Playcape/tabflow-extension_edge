@@ -588,8 +588,9 @@ function showCardMenu(x, y, tab, collection) {
     },
     { label: 'Edit…', icon: 'pencil', onClick: () => openTabModal({ mode: 'edit', collection, tab }) },
     {
-      label: tab.pinned ? 'Unpin' : 'Pin to top',
-      icon: tab.pinned ? 'pin-off' : 'pin',
+      // "Shiny" is TabFlow's pin: shiny tabs sort first and shimmer (data key stays `pinned`).
+      label: tab.pinned ? 'Remove shine' : 'Make it shiny ✨',
+      icon: 'sparkles',
       onClick: () => {
         update(() => (tab.pinned = !tab.pinned));
         render('collections');
@@ -621,7 +622,7 @@ function buildCard(tab, collection, space) {
   const favRow = h('div', { class: 'card-fav-row' },
     faviconEl(tab.url, tab.favicon, remote, 'card-fav', 'fav-fallback')
   );
-  if (tab.pinned) favRow.append(h('span', { class: 'card-pin-indicator', children: icon('pin', 10), title: 'Pinned' }));
+  if (tab.pinned) favRow.append(h('span', { class: 'card-pin-indicator', children: icon('sparkles', 11), title: 'Shiny' }));
   if (tab.note) favRow.append(h('span', { class: 'card-note-indicator', children: icon('file-text', 10), title: tab.note }));
   if (tab.hotkeySlot) {
     favRow.append(
@@ -676,7 +677,7 @@ function buildCard(tab, collection, space) {
       }
     }),
     actionBtn('external-link', 'Open in new tab', () => openUrl(tab.url, { newTab: true, active: true })),
-    actionBtn(tab.pinned ? 'pin-off' : 'pin', tab.pinned ? 'Unpin' : 'Pin to top', () => {
+    actionBtn('sparkles', tab.pinned ? 'Remove shine' : 'Make it shiny ✨', () => {
       update(() => (tab.pinned = !tab.pinned));
       render('collections');
     }, tab.pinned ? ' hk-active' : ''),
