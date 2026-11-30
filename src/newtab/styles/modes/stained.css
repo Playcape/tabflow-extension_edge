@@ -43,8 +43,8 @@ body[data-design="glass"].glass-stained .tab-card[data-tone-ic="multi"] {
   /* A gentle wash of the logo's own colours, like a small mosaic of glass. */
   background:
     radial-gradient(130% 115% at var(--st-sun) -25%, rgba(255,255,255, calc(.04 + .18 * var(--st-light))), transparent 62%),
-    linear-gradient(135deg, oklch(.52 .1 var(--ic-m1) / .34), oklch(.46 .1 var(--ic-m2) / .3) 50%, oklch(.42 .1 var(--ic-m3) / .32)),
-    linear-gradient(172deg, oklch(.4 0 0 / .42), oklch(.3 0 0 / .52));
+    linear-gradient(135deg, oklch(.5 .13 var(--ic-m1) / .58), oklch(.44 .13 var(--ic-m2) / .52) 50%, oklch(.4 .13 var(--ic-m3) / .56)),
+    linear-gradient(172deg, oklch(.34 0 0 / .4), oklch(.26 0 0 / .5));
 }
 /* The rim is its own ring (masked to the border), so the colours stay on the edge. */
 body[data-design="glass"].glass-stained .tab-card[data-tone-ic="multi"]::after,
@@ -123,3 +123,14 @@ body[data-design="glass"].glass-stained.effects-opaque .tab-card[data-tone-ic] {
 @media (prefers-contrast: more) {
   body[data-design="glass"].glass-stained .tab-card[data-tone-ic] { background: oklch(.28 calc(var(--ic-c, 0) * .6) var(--ic-h, 0)); border-color: currentColor; box-shadow: none; }
 }
+
+/* One-time offer to colour cards whose site icon can't be read (ui/stained.js). */
+.stained-note {
+  position: fixed; left: 50%; bottom: 22px; z-index: 1300; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 12px; max-width: min(760px, calc(100vw - 32px)); padding: 12px 14px 12px 18px;
+  border-radius: 18px; color: var(--text); font-size: 12.5px; line-height: 1.4;
+  background: var(--gl-float, var(--card-bg)); box-shadow: var(--lq-rim, 0 0 0 1px var(--border)), 0 24px 50px -24px rgba(0,0,0,.7);
+  backdrop-filter: blur(26px) saturate(180%); -webkit-backdrop-filter: blur(26px) saturate(180%);
+}
+.stained-note .settings-btn { flex: none; white-space: nowrap; }
+.stained-note .stained-note-later { background: transparent; }

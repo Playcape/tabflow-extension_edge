@@ -22,6 +22,7 @@
 
 import { q, qa, siteOf, domainOf } from '../../common/util.js';
 import { remoteIconsAllowed } from '../../common/faviconConsent.js';
+import { ext, caps } from '../../common/ext.js';
 import { settings, update, findTab } from '../store.js';
 import { registerRenderer, render } from './bus.js';
 import { dominantTone, knockOutWhite } from './iconTone.js';
@@ -34,6 +35,8 @@ const pending = new Set();
 /** site → icon with its white background removed (memory only; rebuilt per page). */
 const cleanIcons = new Map();
 const checkedSites = new Set();
+/** Sites whose icon couldn't be read this session. */
+const unreadable = new Set();
 let saveTimer = 0;
 
 function loadCache() {
@@ -99,6 +102,26 @@ function corsImage(src) {
   });
 }
 
+/* Google's icon service. Optional host permission: with it, TabFlow may read
+   the icon bytes whatever headers the server sends (Firefox has no local
+   favicon service; Chromium's local one is readable and never needs this). */
+const ICON_SERVICE = 'https://t1.gstatic.com/*';
+const serviceUrl = (host) => `https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=${encodeURIComponent(`https://${host}`)}&size=64`;
+let serviceGranted = false;
+async function refreshServiceGrant() {
+  try { serviceGranted = !!(await ext.permissions?.contains?.({ origins: [ICON_SERVICE] })); } catch { serviceGranted = false; }
+  return serviceGranted;
+}
+
+/** The service icon as a readable bitmap: a fetch the host permission (or CORS) allows. */
+async function serviceBitmap(host) {
+  try {
+    const res = await fetch(serviceUrl(host), { credentials: 'omit', referrerPolicy: 'no-referrer' });
+    if (!res.ok) return null;
+    return await createImageBitmap(await res.blob());
+  } catch { return null; }
+}
+
 /* Browsers let a page show any icon but only read the pixels of icons the
    server explicitly shares. Try, in order: the icon as shown (stored data:
    icons and Chromium's local favicons always work), the same address again
@@ -118,16 +141,16 @@ async function measure(site, img, host) {
   let tone = tryRead(img);
   if (tone === undefined) tone = tryRead(await corsImage(img.currentSrc || img.src));
   if (tone === undefined && host && settings().remoteFavicons && remoteIconsAllowed()) {
-    // gstatic serves the images directly (www.google.com/s2 redirects there, and a
-    // redirect can drop the sharing header), so ask it first.
-    const page = encodeURIComponent(`https://${host}`);
-    tone = tryRead(await corsImage(`https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=${page}&size=64`));
+    // With the optional permission this always works; without it, only if the
+    // service happens to share the image.
+    tone = tryRead(await serviceBitmap(host));
     if (tone === undefined) tone = tryRead(await corsImage(`https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64`));
   }
   pending.delete(site);
   tones.set(site, tone ?? null); // null: unreadable this session (not saved; retried next time)
-  if (tone) saveCache();
+  if (tone) saveCache(); else unreadable.add(site);
   paintAll();
+  if (!tone) offerServiceSoon();
 }
 
 /** Background check only, for sites whose colour came from the cache. */
@@ -135,6 +158,48 @@ function measureClean(site, img) {
   const run = () => { try { readTone(img, site); if (cleanIcons.has(site)) paintAll(); } catch { /* cross-origin: leave as is */ } };
   if (img.complete && img.naturalWidth) run();
   else img.addEventListener('load', run, { once: true });
+}
+
+/* ---------- asking for the icon service, once, where the problem shows ---------- */
+
+const NOTE_KEY = 'tabflow_stained_note_dismissed';
+let noteTimer = 0;
+function offerServiceSoon() {
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(showServiceNote, 900);
+}
+
+function noteDismissed() {
+  try { return localStorage.getItem(NOTE_KEY) === '1'; } catch { return false; }
+}
+
+async function showServiceNote() {
+  if (!on() || caps.localFavicons || unreadable.size < 2 || noteDismissed() || q('.stained-note')) return;
+  if (!settings().remoteFavicons || !remoteIconsAllowed() || await refreshServiceGrant()) return;
+  const note = document.createElement('div');
+  note.className = 'stained-note';
+  note.setAttribute('role', 'status');
+  const text = document.createElement('span');
+  text.textContent = `${unreadable.size} cards can't show their colour: their site doesn't let TabFlow read its icon. Allow TabFlow to read icons from Google's icon service (t1.gstatic.com) — the same service that already shows them.`;
+  const allow = Object.assign(document.createElement('button'), { type: 'button', className: 'settings-btn slim', textContent: 'Colour all cards' });
+  const later = Object.assign(document.createElement('button'), { type: 'button', className: 'settings-btn slim stained-note-later', textContent: 'Not now' });
+  allow.onclick = async () => {
+    let granted = false;
+    try { granted = await ext.permissions.request({ origins: [ICON_SERVICE] }); } catch { granted = false; }
+    note.remove();
+    if (granted) remeasureUnreadable();
+  };
+  later.onclick = () => { try { localStorage.setItem(NOTE_KEY, '1'); } catch { /* ignore */ } note.remove(); };
+  note.append(text, allow, later);
+  document.body.append(note);
+}
+
+/** After the permission arrives, read the icons that failed before. */
+function remeasureUnreadable() {
+  serviceGranted = true;
+  for (const site of unreadable) { tones.delete(site); checkedSites.delete(site); }
+  unreadable.clear();
+  paintAll();
 }
 
 /* ---------- painting cards ---------- */
@@ -195,11 +260,29 @@ function bindPills(sel, key) {
   }
 }
 
+async function renderServiceRow() {
+  const row = q('#stained-service-row');
+  if (!row) return;
+  // Only browsers without a readable local favicon service (Firefox, Zen) need this.
+  row.hidden = caps.localFavicons || !ext.permissions?.request;
+  if (row.hidden) return;
+  const btn = q('#stained-service-btn');
+  const granted = await refreshServiceGrant();
+  btn.textContent = granted ? 'Allowed' : 'Allow';
+  btn.disabled = granted;
+  btn.onclick = async () => {
+    let ok = false;
+    try { ok = await ext.permissions.request({ origins: [ICON_SERVICE] }); } catch { ok = false; }
+    if (ok) { remeasureUnreadable(); renderServiceRow(); }
+  };
+}
+
 function renderStained() {
   applyClasses();
   paintAll();
   bindPills('#glassstyle-pills', 'glassStyle');
   bindPills('#stainedintensity-pills', 'stainedIntensity');
+  renderServiceRow();
 }
 
 /* Touched glass illuminates from within, starting under the pointer
@@ -223,6 +306,9 @@ function onPointer(event) {
 
 export function initStained() {
   loadCache();
+  refreshServiceGrant();
+  // Granted or revoked elsewhere (e.g. about:addons): pick it up here too.
+  ext.permissions?.onAdded?.addListener?.((p) => { if (p.origins?.includes(ICON_SERVICE)) remeasureUnreadable(); });
   registerRenderer('stained', renderStained);
   // Collections re-render often; tint whatever was just added.
   for (const sel of ['#collections-area', '#open-tabs-list', '#recently-closed-list']) {
