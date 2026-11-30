@@ -62,9 +62,12 @@ export function liveSceneOn() {
   return document.body.dataset.design === 'glass' && document.body.dataset.scene === 'live';
 }
 
+/* Set for this session when the scene can't keep up on this machine. */
+let slowDevice = false;
+
 function motionLevel() {
   const s = settings();
-  if (s.reduceMotion || s.sceneMotion === 'still' || document.body.classList.contains('effects-static')) return 'still';
+  if (slowDevice || s.reduceMotion || s.sceneMotion === 'still' || document.body.classList.contains('effects-static')) return 'still';
   return s.sceneMotion === 'calm' ? 'calm' : 'full';
 }
 
@@ -121,7 +124,6 @@ function buildSky() {
     const big = rand() < .07;
     const r = big ? 1.5 : rand() * .9 + .35;
     const star = svg('circle', { cx: (rand() * 1600).toFixed(0), cy: (rand() ** 1.4 * 640).toFixed(0), r: r.toFixed(2), opacity: (rand() * .6 + .3).toFixed(2) });
-    if (i % 13 === 0) { star.classList.add('lv-twinkle'); star.style.animationDelay = `${(rand() * -6).toFixed(1)}s`; }
     stars.append(star);
   }
   const moonShadow = svg('circle', { r: '21', cx: '0', fill: '#000' });
@@ -226,6 +228,14 @@ function build() {
     els.canvas);
   atmosphere.append(root);
   particles = new Particles(els.canvas);
+  // Every moving pixel behind the glass makes the browser re-blur every glass
+  // surface. If frames slow down noticeably, keep the scene still for this session.
+  particles.onSlow = () => {
+    if (slowDevice) return;
+    slowDevice = true;
+    console.info('TabFlow: the Live scene is running slowly here, so it stays still for this session.');
+    render(true);
+  };
   return true;
 }
 
@@ -593,6 +603,10 @@ export function initLiveScene() {
     if (document.hidden) particles.stop();
     else { render(true); ensureWeather(); }
   });
+  // Pause while the browser window is in the background (e.g. while gaming):
+  // no frames are spent on a scene nobody is looking at.
+  addEventListener('blur', () => { if (active) { particles.paused = true; particles.stop(); root.classList.add('is-paused'); } });
+  addEventListener('focus', () => { if (active) { particles.paused = false; root.classList.remove('is-paused'); render(true); } });
   addEventListener('resize', () => {
     if (!active) return;
     particles.resize();

@@ -34,28 +34,10 @@ body[data-design="glass"].glass-stained .tab-card[data-tone-ic] {
     inset 0 0 22px -8px oklch(.86 var(--pc) var(--ic-h, 0) / calc(.08 + .34 * var(--st-light))), /* light inside */
     0 12px 26px -18px oklch(.64 var(--pc) var(--ic-h, 0) / calc(.12 + .4 * var(--st-light)));     /* coloured light cast */
 }
-/* Mono icons (GitHub, Notion…): smoky clear glass rather than an invented colour. */
-body[data-design="glass"].glass-stained .tab-card[data-tone-ic="mono"] { --st-a: .5; }
-/* Multi-colour logos (Google, Microsoft, Slack…): clear glass with the logo's
-   own colours running around a fine rim, instead of one arbitrary colour. */
-body[data-design="glass"].glass-stained .tab-card[data-tone-ic="multi"] {
-  --st-a: .5;
-  /* A gentle wash of the logo's own colours, like a small mosaic of glass. */
-  background:
-    radial-gradient(130% 115% at var(--st-sun) -25%, rgba(255,255,255, calc(.04 + .18 * var(--st-light))), transparent 62%),
-    linear-gradient(135deg, oklch(.5 .13 var(--ic-m1) / .58), oklch(.44 .13 var(--ic-m2) / .52) 50%, oklch(.4 .13 var(--ic-m3) / .56)),
-    linear-gradient(172deg, oklch(.34 0 0 / .4), oklch(.26 0 0 / .5));
-}
-/* The rim is its own ring (masked to the border), so the colours stay on the edge. */
-body[data-design="glass"].glass-stained .tab-card[data-tone-ic="multi"]::after,
-body[data-design="glass"].glass-stained.glass-covers .view-card .tab-card[data-tone-ic="multi"]::after {
-  content: ''; display: block; position: absolute; inset: -1.5px; height: auto; border-radius: inherit; padding: 1.5px; pointer-events: none;
-  background: conic-gradient(from 210deg,
-    oklch(.74 .16 var(--ic-m1)), oklch(.74 .16 var(--ic-m2)), oklch(.74 .16 var(--ic-m3)), oklch(.74 .16 var(--ic-m4)), oklch(.74 .16 var(--ic-m1)));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  box-shadow: none;
-}
+/* Mono icons (GitHub, Notion…) and multi-colour logos (Google, Microsoft,
+   Slack…): smoky clear glass rather than an invented colour. The iridescent
+   look is reserved for Shiny cards (see modes/glass.css). */
+body[data-design="glass"].glass-stained .tab-card:is([data-tone-ic="mono"], [data-tone-ic="multi"]) { --st-a: .5; }
 body[data-design="glass"].glass-stained .tab-card[data-tone-ic] .card-title { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
 body[data-design="glass"].glass-stained .tab-card[data-tone-ic] .card-url { color: rgba(255,255,255,.78); }
 /* The site icon sits straight on the glass (transparent, no tile); a soft
@@ -112,7 +94,6 @@ body[data-design="glass"].glass-stained.glass-covers .view-card :is(.card-pin-in
 body[data-design="glass"].glass-stained.glass-covers .view-card .card-tags { position: static; max-width: none; }
 body[data-design="glass"].glass-stained.glass-covers .view-card .tag-pill { background: rgba(255,255,255,.18); color: inherit; }
 body[data-design="glass"].glass-stained.glass-covers .view-card .card-remove { color: #fff; background: rgba(0,0,0,.22); }
-body[data-design="glass"].glass-stained .tab-card.pinned[data-tone-ic] { border-color: oklch(.78 .12 85 / .9); }
 
 /* ---------- fallbacks ---------- */
 body[data-design="glass"].glass-stained.effects-opaque .tab-card[data-tone-ic] { background: oklch(.36 calc(var(--ic-c, 0) * .8) var(--ic-h, 0)); box-shadow: none; }

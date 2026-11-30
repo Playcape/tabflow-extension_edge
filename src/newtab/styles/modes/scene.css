@@ -11,8 +11,6 @@ body[data-design="glass"][data-scene="live"] .atmosphere > .scene-live { display
 
 /* sky */
 .lv-stars { fill: #fff; opacity: var(--lv-stars, 0); transition: opacity 3s; }
-.lv-twinkle { animation: lv-twinkle 5s ease-in-out infinite; }
-@keyframes lv-twinkle { 50% { opacity: .12; } }
 .lv-glow, .lv-sun, .lv-moon { transition: opacity 2s; }
 .lv-sun-core { fill: #fffaf0; }
 .lv-moon-halo { fill: #cdd8ff; opacity: .07; }
@@ -36,6 +34,9 @@ body[data-design="glass"][data-scene="live"] .atmosphere > .scene-live { display
 .lv-cloud-2 { aspect-ratio: 4 / 1; opacity: calc(var(--lv-cloud-alpha, .6) * .75); }
 @keyframes lv-drift { from { transform: translateX(-65vw); } to { transform: translateX(115vw); } }
 .scene-live[data-motion="still"] .lv-cloud { animation: none; }
+/* Calm: no drifting layers behind the glass (each moving layer re-blurs every panel). */
+.scene-live[data-motion="calm"] .lv-cloud, .scene-live[data-motion="calm"] .lv-fog-band { animation: none; }
+.scene-live.is-paused * { animation-play-state: paused !important; }
 
 /* land */
 .lv-ridge0 { fill: var(--sc-ridge0); }
@@ -48,10 +49,7 @@ body[data-design="glass"][data-scene="live"] .atmosphere > .scene-live { display
 .lv-glint-soft { fill: var(--sc-glow); }
 .lv-glint-soft { opacity: .55; }
 .lv-glint-sparks { fill: none; stroke: var(--sc-glow); stroke-width: 1.5; stroke-linecap: round; stroke-opacity: .7; }
-.lv-glint-sparks-1 { stroke-opacity: 0; }
-.scene-live[data-motion="full"] .lv-glint-sparks-0 { animation: lv-shimmer 5.5s ease-in-out infinite; }
-.scene-live[data-motion="full"] .lv-glint-sparks-1 { animation: lv-shimmer 5.5s ease-in-out -2.75s infinite; }
-@keyframes lv-shimmer { 0%, 100% { stroke-opacity: .7; } 50% { stroke-opacity: .08; } }
+.lv-glint-sparks-1 { stroke-opacity: 0; } /* static: animating SVG strokes repaints the whole land layer */
 .lv-shoreline { fill: var(--sc-lake); opacity: .6; }
 .lv-ice { fill: var(--sc-snow); opacity: var(--lv-ice, 0); }
 .lv-shore { fill: var(--sc-shore); }
