@@ -117,6 +117,7 @@ The manifest requests capabilities used by the product:
 | `sessions` | List and restore recently closed tabs where supported |
 | `bookmarks` | Read folders for the user-triggered bookmark import |
 | `favicon` | Chromium's local favicon endpoint; removed from the Firefox/Zen package |
+| `https://t1.gstatic.com/*` (optional host permission) | Stained glass only, asked on click: read the colour of site icons from Google's icon service when a site doesn't share its own icon (mainly Firefox/Zen). Only the site's domain is sent. |
 
 There is no TabFlow account or cloud-sync permission. Remote resources used by saved favicons, Pages, custom CSS, or opened websites are described in the [privacy section](../README.md#privacy-by-design-with-explicit-boundaries).
 

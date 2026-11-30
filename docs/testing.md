@@ -95,6 +95,12 @@ Linux, Node 22, Playwright Chromium (headless):
 - The stained-glass "sometimes no colour" bug was reproduced with a real second origin: one unshared cross-origin icon taints a canvas for good, so a shared canvas then refused even inline icons. Reads now use a fresh canvas. With a mocked Google favicon response that shares its image, the fallback colours the card. UI and Collection suites passed.
 - Not verified here: real Google/gstatic CORS headers and Firefox/Zen tab URLs for new tabs; check on a desktop.
 
+## Stained glass: icons sites don't share — 30 November 2026
+
+- Root cause on Zen: most sites (e.g. `claude.ai/favicon.ico`) send no CORS header, and the Google-service fallback without a permission didn't deliver readable images there.
+- A scripted check with tainted site icons covers both paths. With the icon service reachable, cards take the service icon's colour. With it refusing, cards stay neutral and the one-time **Colour all cards** note appears. 39 Node regressions, UI and Collection suites passed.
+- Not verifiable here (host blocked): the real `t1.gstatic.com` fetch with the optional host permission in Firefox/Zen.
+
 ## Remaining browser release checks
 
 Chrome, Firefox and Zen runtime certification remains manual. The installed consumer Chrome executable did not expose the loaded extension's service worker to this harness; it was not counted as a pass. Firefox/Zen package structure is checked separately, but their CSP, new-tab preferences and event background must still be exercised in those browsers. Use the generated `dist/zen` manifest.

@@ -4,6 +4,7 @@
   "version": "2.0.0",
   "description": "Your local browser workspace. Organize tabs, save sessions, keep Pages and focus with three distinctive designs.",
   "permissions": ["tabs", "storage", "sessions", "bookmarks", "favicon"],
+  "optional_host_permissions": ["https://t1.gstatic.com/*"],
   "background": {
     "service_worker": "background.js",
     "type": "module"
