@@ -107,6 +107,13 @@ Linux, Node 22, Playwright Chromium (headless):
 - Pinning is renamed **Shiny** (✨ **Make it shiny**), with an iridescent Glass look and no continuous animation. Multi-colour logos are smoky glass again. 39 Node regressions, UI and Collection suites passed.
 - Not measured here: real Firefox frame times on the user's GPU.
 
+## Mouse lag, logo colours, View menu — 30 November 2026
+
+- Mouse lag: the stained panes no longer track the pointer (each move repainted the hovered card), card hover no longer animates large shadows, and in Firefox (`body.engine-gecko`) Collections and stats use a more opaque fill instead of a backdrop blur; the navigation keeps its glass.
+- Colours: every logo now gives its pane a colour. A multi-colour logo takes its dominant colour (Microsoft becomes orange-red instead of grey); when it is made shiny, its shine uses all of its colours. Single-colour logos keep the standard rainbow shine. The scripted check with Google, Microsoft, Discord, WhatsApp and YouTube icons confirms every card has a colour.
+- The View menu (top right) opened behind the first Collection (the element under its last item was a card). It now sits above the content, with a near-opaque fill because the glass capsule around it can't blur the page. 39 Node regressions, UI and Collection suites passed.
+- Not measured here: real Firefox frame times.
+
 ## Remaining browser release checks
 
 Chrome, Firefox and Zen runtime certification remains manual. The installed consumer Chrome executable did not expose the loaded extension's service worker to this harness; it was not counted as a pass. Firefox/Zen package structure is checked separately, but their CSP, new-tab preferences and event background must still be exercised in those browsers. Use the generated `dist/zen` manifest.

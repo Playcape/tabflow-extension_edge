@@ -233,7 +233,9 @@ body[data-design="glass"].theme-light .bar-navigation .nav-item.active { backgro
 body[data-design="glass"] .command-trigger { height: 40px; padding: 0 16px; border-radius: 999px; color: var(--readable-muted); }
 
 /* ---------- header: clock · greeting · actions · statistics ---------- */
-body[data-design="glass"] #toolbar { padding: 4px 4px var(--gap); gap: 14px 20px; }
+body[data-design="glass"] #toolbar { padding: 4px 4px var(--gap); gap: 14px 20px; position: relative; z-index: 30; }
+/* The glass capsule isolates its own layer; keep it (and the View menu inside) above the Collections. */
+body[data-design="glass"] .toolbar-group { z-index: 31; }
 body[data-design="glass"][data-view="collections"] #toolbar { align-items: flex-end; }
 body[data-design="glass"] #toolbar .toolbar-left.visually-hidden { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; }
 body[data-design="glass"] .toolbar-left { flex: 1 1 320px; min-width: 0; gap: 2px; }
@@ -360,7 +362,9 @@ body[data-design="glass"] .col-restore-btn:hover { background: var(--accent); co
 body[data-design="glass"] .tab-card {
   position: relative; border-radius: var(--gl-card-radius); padding: 12px;
   background: var(--fill-1); border: 1px solid transparent; box-shadow: none;
-  transition: transform 220ms cubic-bezier(.2,.8,.2,1), background 160ms ease, box-shadow 200ms ease;
+  /* transform only animates on the compositor; shadows switch instantly (animating
+     large blurred shadows repaints on every frame while the mouse moves). */
+  transition: transform 220ms cubic-bezier(.2,.8,.2,1), background 160ms ease;
 }
 body[data-design="glass"] .tab-card:hover, body[data-design="glass"] .tab-card:focus-visible { z-index: 2; background: var(--fill-2); box-shadow: 0 16px 30px -22px rgba(0,0,0,.7); }
 body[data-design="glass"]:not(.effects-static) .tab-card:hover { transform: translateY(-2px); }
@@ -389,6 +393,15 @@ body[data-design="glass"].glass-stained .tab-card.pinned::before {
   background-size: auto, auto, auto, 260% 100%;
   background-position: 0 0, 0 0, 0 0, 110% 0;
   transition: background-position 900ms cubic-bezier(.2,.7,.2,1);
+}
+/* A multi-colour logo made shiny shines in its own colours (stained glass reads them). */
+body[data-design="glass"].glass-stained .tab-card.pinned[data-ic-multi] {
+  background:
+    radial-gradient(120% 90% at 18% -12%, rgba(255,255,255,.3), transparent 55%) padding-box,
+    linear-gradient(125deg, oklch(.56 .14 var(--ic-m1) / .92), oklch(.5 .13 var(--ic-m2) / .9) 33%, oklch(.52 .13 var(--ic-m3) / .9) 66%, oklch(.6 .13 var(--ic-m4) / .92)) padding-box,
+    linear-gradient(#1b1a26, #1b1a26) padding-box,
+    conic-gradient(from 200deg, oklch(.8 .15 var(--ic-m1)), oklch(.8 .15 var(--ic-m2)), oklch(.8 .15 var(--ic-m3)), oklch(.8 .15 var(--ic-m4)), oklch(.8 .15 var(--ic-m1))) border-box;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 0 0 1px rgba(255,255,255,.06), 0 12px 30px -14px oklch(.7 .15 var(--ic-m1) / .6);
 }
 body[data-design="glass"] .tab-card.pinned:hover::before { background-position: 0 0, 0 0, 0 0, -10% 0; }
 body[data-design="glass"] .tab-card.pinned .card-title { color: #fff; text-shadow: 0 1px 2px rgba(40,0,60,.45); }
@@ -507,7 +520,10 @@ body[data-design="glass"] .clock-widget { text-shadow: 0 2px 24px rgba(0,0,0,.35
 body[data-design="glass"] .hotkey-modal,
 body[data-design="glass"] .cmdk-modal { background: var(--gl-float); border: 0; border-radius: var(--r-outer); box-shadow: var(--lq-rim), var(--lq-lens), 0 40px 90px -40px rgba(0,0,0,.8); backdrop-filter: blur(30px) saturate(185%); -webkit-backdrop-filter: blur(30px) saturate(185%); }
 body[data-design="glass"] .context-menu,
-body[data-design="glass"] .dropdown-menu { background: var(--gl-float); border: 0; border-radius: 18px; padding: 6px; box-shadow: var(--lq-rim), 0 24px 50px -24px rgba(0,0,0,.7); backdrop-filter: blur(26px) saturate(185%); -webkit-backdrop-filter: blur(26px) saturate(185%); }
+/* Menus inside a glass capsule can't blur the page (the capsule is their
+   backdrop root), so they carry a near-opaque fill of their own. */
+body[data-design="glass"] .toolbar-group .dropdown-menu { z-index: 40; }
+body[data-design="glass"] .dropdown-menu { background: linear-gradient(rgba(22, 22, 34, .9), rgba(22, 22, 34, .9)), var(--gl-float); border: 0; border-radius: 18px; padding: 6px; box-shadow: var(--lq-rim), 0 24px 50px -24px rgba(0,0,0,.7); backdrop-filter: blur(26px) saturate(185%); -webkit-backdrop-filter: blur(26px) saturate(185%); }
 body[data-design="glass"] .context-item, body[data-design="glass"] .dropdown-item, body[data-design="glass"] .cmdk-item { border-radius: 12px; }
 body[data-design="glass"] .cmdk-item.selected { background: var(--fill-2); }
 body[data-design="glass"]:not(.effects-static) .hotkey-modal, body[data-design="glass"]:not(.effects-static) .cmdk-modal { animation: glass-arrive 200ms cubic-bezier(.2,.8,.2,1); }
@@ -531,6 +547,14 @@ body[data-design="glass"]:not(.effects-static) .hotkey-modal, body[data-design="
   body[data-design="glass"] .workspace-summary { order: 3; flex-basis: 100%; }
   body[data-design="glass"] .workspace-metrics { width: fit-content; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 }
+
+/* ---------- Firefox: lighter content layer ----------
+   Firefox re-renders every backdrop-filtered surface whenever anything behind
+   it changes. Collections and the stats are many large surfaces, so there they
+   use a slightly more opaque fill instead of blur; the navigation keeps its glass. */
+body.engine-gecko[data-design="glass"] { --mt-filter: none; --mt-fill: rgba(16, 16, 26, calc(.46 + var(--gl-frost, .4) * .34)); }
+body[data-design="glass"].theme-light .dropdown-menu { background: linear-gradient(rgba(250, 250, 253, .92), rgba(250, 250, 253, .92)), var(--gl-float); }
+body.engine-gecko[data-design="glass"].theme-light { --mt-fill: rgba(255, 255, 255, calc(.58 + var(--gl-frost, .4) * .3)); }
 
 /* ---------- fallbacks: same composition, solid surfaces ---------- */
 body[data-design="glass"].effects-opaque {

@@ -24,10 +24,11 @@ const BINS = 18; // 20° hue buckets
 
 /**
  * Dominant tone of RGBA pixel data (e.g. a 32×32 canvas read).
- * @returns {{h:number, c:number, multi?:number[]}} — c = 0 for mono icons;
- *   multi-colour logos (three or more strong, distinct hues, like Google's
- *   G) return c = 0 plus their hues in `multi`, so no single colour is
- *   picked arbitrarily. null if the icon is empty.
+ * @returns {{h:number, c:number, multi?:number[]}} — c = 0 for mono icons.
+ *   Multi-colour logos (three or more strong, distinct hues, like Google's
+ *   G or Microsoft's squares) return their dominant colour as h/c, plus all
+ *   their hues in `multi` (used when such a card is made shiny).
+ *   null if the icon is empty.
  */
 export function dominantTone(data) {
   const weight = new Float64Array(BINS), sx = new Float64Array(BINS), sy = new Float64Array(BINS), sc = new Float64Array(BINS);
@@ -49,7 +50,6 @@ export function dominantTone(data) {
   if (!opaque) return null;
   if (colored < opaque * 0.12) return { h: 0, c: 0 };
   const multi = distinctHues(weight, sx, sy);
-  if (multi.length >= 3) return { h: 0, c: 0, multi };
   // Pick the strongest hue region (a bucket plus its neighbours), then average inside it.
   let best = 0, bestW = -1;
   for (let b = 0; b < BINS; b++) {
@@ -59,7 +59,8 @@ export function dominantTone(data) {
   let x = 0, y = 0, cw = 0, ww = 0;
   for (const b of [best - 1, best, best + 1].map((n) => (n + BINS) % BINS)) { x += sx[b]; y += sy[b]; cw += sc[b]; ww += weight[b]; }
   const h = ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
-  return { h: Math.round(h), c: Math.round(Math.min(0.16, Math.max(0.07, cw / ww)) * 1000) / 1000 };
+  const tone = { h: Math.round(h), c: Math.round(Math.min(0.16, Math.max(0.07, cw / ww)) * 1000) / 1000 };
+  return multi.length >= 3 ? { ...tone, multi } : tone;
 }
 
 /* Strong hue regions at least 60° apart, strongest first (max four). */

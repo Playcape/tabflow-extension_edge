@@ -34,10 +34,9 @@ body[data-design="glass"].glass-stained .tab-card[data-tone-ic] {
     inset 0 0 22px -8px oklch(.86 var(--pc) var(--ic-h, 0) / calc(.08 + .34 * var(--st-light))), /* light inside */
     0 12px 26px -18px oklch(.64 var(--pc) var(--ic-h, 0) / calc(.12 + .4 * var(--st-light)));     /* coloured light cast */
 }
-/* Mono icons (GitHub, Notion…) and multi-colour logos (Google, Microsoft,
-   Slack…): smoky clear glass rather than an invented colour. The iridescent
-   look is reserved for Shiny cards (see modes/glass.css). */
-body[data-design="glass"].glass-stained .tab-card:is([data-tone-ic="mono"], [data-tone-ic="multi"]) { --st-a: .5; }
+/* Mono icons (GitHub, Notion…): smoky clear glass rather than an invented
+   colour. Multi-colour logos take their dominant colour like any other. */
+body[data-design="glass"].glass-stained .tab-card[data-tone-ic="mono"] { --st-a: .5; }
 body[data-design="glass"].glass-stained .tab-card[data-tone-ic] .card-title { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
 body[data-design="glass"].glass-stained .tab-card[data-tone-ic] .card-url { color: rgba(255,255,255,.78); }
 /* The site icon sits straight on the glass (transparent, no tile); a soft
@@ -47,10 +46,11 @@ body[data-design="glass"].glass-stained .tab-card[data-tone-ic] .card-fav {
   filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.45)) drop-shadow(0 0 6px rgba(255,255,255,.18));
 }
 
-/* Lit from within under the pointer (--lx/--ly). */
+/* Lit from within on hover: a fixed glow that only fades in (no pointer
+   tracking — per-move repaints made the mouse feel laggy in Firefox). */
 body[data-design="glass"].glass-stained .tab-card::before {
   content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
-  background: radial-gradient(150px circle at var(--lx, 30%) var(--ly, 25%), oklch(.95 calc(var(--ic-c, 0) * .6) var(--ic-h, 0) / .3), transparent 70%);
+  background: radial-gradient(110% 90% at 50% 0%, oklch(.95 calc(var(--ic-c, 0) * .6) var(--ic-h, 0) / .26), transparent 70%);
   transition: opacity 220ms ease;
 }
 body[data-design="glass"].glass-stained .tab-card:hover::before,

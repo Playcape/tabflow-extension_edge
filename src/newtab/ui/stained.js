@@ -27,7 +27,7 @@ import { settings, update, findTab } from '../store.js';
 import { registerRenderer, render } from './bus.js';
 import { dominantTone, knockOutWhite } from './iconTone.js';
 
-const CACHE_KEY = 'tabflow_icon_tones_v2'; // v2: multi-colour logos
+const CACHE_KEY = 'tabflow_icon_tones_v3'; // v3: multi-colour logos keep their dominant colour
 const MAX_CACHED = 600;
 /** site → {h, c} (c = 0: mono icon) or null (icon unreadable). */
 const tones = new Map();
@@ -219,15 +219,18 @@ function paintCard(card) {
   const clean = cleanIcons.get(site);
   if (img && clean && img.src !== clean) img.src = clean;
   if (!tone) { delete card.dataset.toneIc; return; }
-  const value = tone.multi?.length >= 3 ? 'multi' : tone.c ? 'color' : 'mono';
+  // Rules: a multi-colour logo's pane takes its dominant colour; when such a
+  // card is made shiny, the shine uses all of the logo's colours (CSS
+  // `[data-ic-multi]`); single-colour logos get the standard shine.
+  const value = tone.c ? 'color' : 'mono';
   if (card.dataset.toneIc !== value) card.dataset.toneIc = value;
   card.style.setProperty('--ic-h', String(tone.h));
   card.style.setProperty('--ic-c', String(tone.c));
-  if (value === 'multi') {
-    // The logo's own colours run around the pane's rim (repeat the first to fill four stops).
+  if (tone.multi?.length >= 3) {
+    card.dataset.icMulti = '';
     const m = [...tone.multi, ...tone.multi].slice(0, 4);
     m.forEach((hue, i) => card.style.setProperty(`--ic-m${i + 1}`, String(hue)));
-  }
+  } else delete card.dataset.icMulti;
 }
 
 /* Open tabs and Recently Closed: same white-background clean-up for their icons. */
@@ -285,25 +288,6 @@ function renderStained() {
   renderServiceRow();
 }
 
-/* Touched glass illuminates from within, starting under the pointer
-   (WWDC25 "Meet Liquid Glass"): only the hovered card, once per frame. */
-let litCard = null;
-let frame = 0;
-function onPointer(event) {
-  if (!document.body.classList.contains('glass-stained') || event.pointerType === 'touch') return;
-  const card = event.target.closest?.('.tab-card');
-  if (card !== litCard) { litCard?.style.removeProperty('--lx'); litCard?.style.removeProperty('--ly'); litCard = card; }
-  if (!card || frame) return;
-  const { clientX, clientY } = event;
-  frame = requestAnimationFrame(() => {
-    frame = 0;
-    if (card !== litCard || !card.isConnected) return;
-    const r = card.getBoundingClientRect();
-    card.style.setProperty('--lx', `${(((clientX - r.left) / r.width) * 100).toFixed(1)}%`);
-    card.style.setProperty('--ly', `${(((clientY - r.top) / r.height) * 100).toFixed(1)}%`);
-  });
-}
-
 export function initStained() {
   loadCache();
   refreshServiceGrant();
@@ -317,5 +301,4 @@ export function initStained() {
   }
   // Design switches go through the appearance pass; keep the classes in step.
   new MutationObserver(() => { applyClasses(); paintAll(); }).observe(document.body, { attributeFilter: ['data-design'] });
-  document.addEventListener('pointermove', onPointer, { passive: true });
 }
