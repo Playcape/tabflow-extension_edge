@@ -10,10 +10,13 @@ import { q } from '../../common/util.js';
 
 let timer = 0;
 
-/** Split a time into its digits and its AM/PM marker (empty in 24-hour locales). */
+/** Split a time into its digits and its AM/PM marker (empty for the 24-hour clock).
+ *  The 24-hour clock always shows two hour digits (09:30), so switching the
+ *  format visibly changes the clock even when the locale drops the AM/PM. */
 export function timeParts(date, { clock24h = false, clockSeconds = false } = {}) {
   const parts = new Intl.DateTimeFormat([], {
-    hour: 'numeric', minute: '2-digit', ...(clockSeconds ? { second: '2-digit' } : {}), hour12: !clock24h,
+    hour: clock24h ? '2-digit' : 'numeric', minute: '2-digit', ...(clockSeconds ? { second: '2-digit' } : {}),
+    ...(clock24h ? { hourCycle: 'h23' } : { hour12: true }),
   }).formatToParts(date);
   const main = parts.filter((p) => p.type !== 'dayPeriod').map((p) => p.value).join('').trim();
   const period = parts.find((p) => p.type === 'dayPeriod')?.value ?? '';
@@ -25,9 +28,11 @@ function tick() {
   const now = new Date();
   const { main, period } = timeParts(now, s);
   const time = q('#hero-clock .hero-time');
-  if (time && time.textContent !== main) {
+  const mark = q('#hero-clock .hero-period');
+  // Compare the AM/PM too: 9:30 looks the same in both formats until the marker changes.
+  if (time && (time.textContent !== main || (mark && mark.textContent !== period))) {
     time.textContent = main;
-    q('#hero-clock .hero-period').textContent = period;
+    if (mark) mark.textContent = period;
     q('#hero-clock').setAttribute('datetime', now.toISOString());
   }
   const date = q('#hero-date');

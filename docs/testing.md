@@ -114,6 +114,12 @@ Linux, Node 22, Playwright Chromium (headless):
 - The View menu (top right) opened behind the first Collection (the element under its last item was a card). It now sits above the content, with a near-opaque fill because the glass capsule around it can't blur the page. 39 Node regressions, UI and Collection suites passed.
 - Not measured here: real Firefox frame times.
 
+## Clock format, Collection glass — 8 December 2026
+
+- **Clock format:** switching it at 9:30 didn't change the clock. Both formats show "9:30" in German, and the clock only redrew when its digits changed, so the AM/PM marker stayed stale. The 24-hour clock now shows two hour digits (09:30), and the marker is compared too. A scripted run with de-DE at 9:30 flips 9:30 AM → 09:30 → 9:30 AM through the real Settings pills.
+- **Collections:** they looked much darker than the side panels in Firefox, because of the denser fill used without blur. They now wear the side panels' own glass: tint, sheen, rim, inner light and specular edge. The Firefox-only no-blur path is now the setting **Blur behind Collections** (on by default); off, it keeps the panels' tint.
+- **Not measured here:** Firefox frame times with the blur back on. 39 Node regressions, UI and Collection suites passed.
+
 ## Remaining browser release checks
 
 Chrome, Firefox and Zen runtime certification remains manual. The installed consumer Chrome executable did not expose the loaded extension's service worker to this harness; it was not counted as a pass. Firefox/Zen package structure is checked separately, but their CSP, new-tab preferences and event background must still be exercised in those browsers. Use the generated `dist/zen` manifest.
