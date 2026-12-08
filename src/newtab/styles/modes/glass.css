@@ -363,6 +363,23 @@ body[data-design="glass"] .collection[data-color] .col-name::before {
   content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 9px; border-radius: 50%; vertical-align: 1px;
   background: var(--col-dot); box-shadow: 0 0 10px color-mix(in srgb, var(--col-dot) 60%, transparent);
 }
+/* Clear glass: a coloured Collection is the same glass, softly tinted in its
+   colour (the dot alone was too easy to miss). Stained glass has its own
+   tinted windows (modes/stained.css). */
+body[data-design="glass"]:not(.glass-stained) .collection[data-color] {
+  background:
+    var(--gl-sheen),
+    linear-gradient(170deg, color-mix(in oklab, var(--col-dot) 24%, transparent), color-mix(in oklab, var(--col-dot) 12%, transparent)),
+    var(--lq-fill);
+  box-shadow: var(--lq-rim), inset 0 0 0 1px color-mix(in oklab, var(--col-dot) 30%, transparent),
+    inset 0 0 30px -12px color-mix(in oklab, var(--col-dot) 45%, transparent), var(--lq-drop);
+}
+body[data-design="glass"]:not(.glass-stained).theme-light .collection[data-color] {
+  background:
+    var(--gl-sheen),
+    linear-gradient(170deg, color-mix(in oklab, var(--col-dot) 20%, transparent), color-mix(in oklab, var(--col-dot) 9%, transparent)),
+    var(--lq-fill);
+}
 body[data-design="glass"] .col-count { border-radius: 999px; padding: 1px 8px; background: var(--fill-2); color: var(--readable-muted); }
 body[data-design="glass"] .col-actions .icon-btn,
 body[data-design="glass"] .col-chevron { border-radius: 999px; }

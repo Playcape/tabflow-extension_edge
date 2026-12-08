@@ -121,6 +121,7 @@ Linux, Node 22, Playwright Chromium (headless):
 - **Not measured here:** Firefox frame times with the blur back on. 39 Node regressions, UI and Collection suites passed.
 - **Follow-up, cards grey in Firefox:** the stained cards lost their colours after the v3 colour-cache bump, which dropped all stored colours. In Firefox many icons can only be re-read with the icon-service permission. Earlier caches are now carried over: v2 multi-colour logos take their dominant hue. A new Node test covers this, and a scripted page seeded with only a v2 cache shows every card coloured and removes the old key.
 - **Follow-up, Collections greyer than the panels:** Collections had half the blur and no saturate/brightness pass. They now use the panels' exact filter (computed styles are identical). Stained panes keep a minimum light (`max(.5, --scene-light)`) and are slightly brighter, so they no longer turn muddy on grey, rainy days. 40 Node regressions, UI and Collection suites passed.
+- **Collection colours:** a scripted run opens the ⋯ menu, picks blue and purple, and reloads. The colours are stored and shown in both styles. In clear Glass a colour used to show only as a small dot before the name, so it seemed to do nothing. Coloured Collections are now softly tinted glass in their colour; Stained glass keeps its tinted windows.
 
 ## Remaining browser release checks
 
