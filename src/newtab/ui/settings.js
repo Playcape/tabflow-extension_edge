@@ -323,6 +323,7 @@ function renderToggles() {
   bindDesignToggle('#glassmorphism-master', 'glassmorphism');
   bindToggle('#glassrail-toggle', 'glassRail');
   bindToggle('#glasscovers-toggle', 'glassCovers');
+  bindToggle('#glasscollectionblur-toggle', 'glassCollectionBlur');
   bindToggle('#lgunified-toggle', 'lgUnified');
   bindToggle('#lgphysics-toggle', 'lgPhysics');
   bindToggle('#lgsheen-toggle', 'lgSheen');

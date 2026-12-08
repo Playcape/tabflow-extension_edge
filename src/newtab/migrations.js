@@ -81,6 +81,7 @@ export const DEFAULT_SETTINGS = {
   glassFrost: 40,              // frost/tint strength, % (10–90)
   glassRail: true,             // compact icon rail for Spaces
   glassCovers: true,           // tinted cover band on saved-tab cards
+  glassCollectionBlur: true,   // backdrop blur behind Collections (off = lighter for slow computers)
   glassStyle: 'clear',         // [stained-glass] clear | stained — tinted Collection windows
   stainedIntensity: 'subtle',  // [stained-glass] subtle | rich
   animatedBg: false,           // slow "aurora" gradient behind collections

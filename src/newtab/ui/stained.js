@@ -25,7 +25,7 @@ import { remoteIconsAllowed } from '../../common/faviconConsent.js';
 import { ext, caps } from '../../common/ext.js';
 import { settings, update, findTab } from '../store.js';
 import { registerRenderer, render } from './bus.js';
-import { dominantTone, knockOutWhite } from './iconTone.js';
+import { dominantTone, knockOutWhite, upgradeTone } from './iconTone.js';
 
 const CACHE_KEY = 'tabflow_icon_tones_v3'; // v3: multi-colour logos keep their dominant colour
 const MAX_CACHED = 600;
@@ -39,15 +39,31 @@ const checkedSites = new Set();
 const unreadable = new Set();
 let saveTimer = 0;
 
+/** Earlier caches, newest first. Never just drop one: in Firefox many icons can
+ *  only be re-read with the icon-service permission, so a dropped cache leaves
+ *  cards grey. Old entries are carried over in the current format instead. */
+const OLD_CACHE_KEYS = ['tabflow_icon_tones_v2'];
+
 function loadCache() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(CACHE_KEY) ?? '{}');
-    for (const [site, tone] of Object.entries(raw)) {
-      if (tone && Number.isFinite(tone.h) && Number.isFinite(tone.c)) {
-        tones.set(site, Array.isArray(tone.multi) ? { ...tone, multi: tone.multi.filter(Number.isFinite).slice(0, 4) } : tone);
-      }
+  const read = (key) => { try { return JSON.parse(localStorage.getItem(key) ?? '{}') ?? {}; } catch { return {}; } };
+  let carried = false;
+  for (const key of [...OLD_CACHE_KEYS].reverse()) {
+    for (const [site, tone] of Object.entries(read(key))) {
+      const up = upgradeTone(tone);
+      if (up) { tones.set(site, up); carried = true; }
     }
-  } catch { /* private mode or corrupt cache: start empty */ }
+  }
+  for (const [site, tone] of Object.entries(read(CACHE_KEY))) {
+    const up = upgradeTone(tone);
+    if (up) tones.set(site, up);
+  }
+  if (carried) {
+    // Write the current cache first (synchronously), only then drop the old one.
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(Object.fromEntries([...tones].slice(-MAX_CACHED))));
+      for (const key of OLD_CACHE_KEYS) localStorage.removeItem(key);
+    } catch { /* quota or private mode: the old cache stays and is carried over next time */ }
+  }
 }
 
 function saveCache() {

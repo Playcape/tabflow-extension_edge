@@ -328,10 +328,23 @@ body[data-design="glass"] #collections-area {
   /* No scroll-edge mask here: a mask makes this element the backdrop root and
      the Collections' material would stop blurring the scene. */
 }
+/* Collections wear exactly the same glass as the side panels (tint, blur with
+   its brightening and colour lift, sheen, rim, inner light and specular edge),
+   so the whole workspace reads as one family. Without the saturate/brightness
+   pass they looked greyer than the panels. */
 body[data-design="glass"] .collection {
+  position: relative;
   padding: var(--r-pad) var(--r-pad) calc(var(--r-pad) + 2px); border-radius: var(--r-outer);
-  background: var(--mt-fill); border: 1px solid var(--mt-line); box-shadow: var(--mt-drop);
-  backdrop-filter: var(--mt-filter); -webkit-backdrop-filter: var(--mt-filter);
+  background: var(--gl-sheen), var(--lq-fill); border: 1px solid transparent;
+  box-shadow: var(--lq-rim), var(--lq-lens), var(--lq-drop);
+  backdrop-filter: var(--lq-filter); -webkit-backdrop-filter: var(--lq-filter);
+}
+/* Specular edge, as on the side panels (painted above, so no stacking context is needed). */
+body[data-design="glass"] .collection::after {
+  content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: var(--lq-spec);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 body[data-design="glass"] .collection-header { margin-bottom: 12px; padding: 2px 2px 0 4px; }
 body[data-design="glass"] .collection.collapsed .collection-header { margin-bottom: 0; }
@@ -349,6 +362,23 @@ body[data-design="glass"] .collection[data-color="pink"] { --col-dot: #f472b6; }
 body[data-design="glass"] .collection[data-color] .col-name::before {
   content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 9px; border-radius: 50%; vertical-align: 1px;
   background: var(--col-dot); box-shadow: 0 0 10px color-mix(in srgb, var(--col-dot) 60%, transparent);
+}
+/* Clear glass: a coloured Collection is the same glass, softly tinted in its
+   colour (the dot alone was too easy to miss). Stained glass has its own
+   tinted windows (modes/stained.css). */
+body[data-design="glass"]:not(.glass-stained) .collection[data-color] {
+  background:
+    var(--gl-sheen),
+    linear-gradient(170deg, color-mix(in oklab, var(--col-dot) 24%, transparent), color-mix(in oklab, var(--col-dot) 12%, transparent)),
+    var(--lq-fill);
+  box-shadow: var(--lq-rim), inset 0 0 0 1px color-mix(in oklab, var(--col-dot) 30%, transparent),
+    inset 0 0 30px -12px color-mix(in oklab, var(--col-dot) 45%, transparent), var(--lq-drop);
+}
+body[data-design="glass"]:not(.glass-stained).theme-light .collection[data-color] {
+  background:
+    var(--gl-sheen),
+    linear-gradient(170deg, color-mix(in oklab, var(--col-dot) 20%, transparent), color-mix(in oklab, var(--col-dot) 9%, transparent)),
+    var(--lq-fill);
 }
 body[data-design="glass"] .col-count { border-radius: 999px; padding: 1px 8px; background: var(--fill-2); color: var(--readable-muted); }
 body[data-design="glass"] .col-actions .icon-btn,
@@ -548,13 +578,16 @@ body[data-design="glass"]:not(.effects-static) .hotkey-modal, body[data-design="
   body[data-design="glass"] .workspace-metrics { width: fit-content; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 }
 
-/* ---------- Firefox: lighter content layer ----------
-   Firefox re-renders every backdrop-filtered surface whenever anything behind
-   it changes. Collections and the stats are many large surfaces, so there they
-   use a slightly more opaque fill instead of blur; the navigation keeps its glass. */
-body.engine-gecko[data-design="glass"] { --mt-filter: none; --mt-fill: rgba(16, 16, 26, calc(.46 + var(--gl-frost, .4) * .34)); }
+/* ---------- lighter content layer (Settings → Glass → Blur behind Collections off) ----------
+   Every backdrop-filtered surface is re-rendered whenever anything behind it
+   changes (rain, snow, clouds), which some computers — Firefox especially —
+   feel in the mouse. Off, Collections skip the blur and keep the side panels'
+   own tint, a touch denser to make up for it. The navigation keeps its blur. */
+body.glass-flat-content[data-design="glass"] { --mt-filter: none; }
+body.glass-flat-content[data-design="glass"] .collection { backdrop-filter: none; -webkit-backdrop-filter: none; }
+body.glass-flat-content[data-design="glass"] .collection { --lq-fill: rgba(28, 28, 40, calc(.2 + var(--gl-frost, .4) * .5)); }
+body.glass-flat-content[data-design="glass"].theme-light .collection { --lq-fill: rgba(255, 255, 255, calc(.34 + var(--gl-frost, .4) * .5)); }
 body[data-design="glass"].theme-light .dropdown-menu { background: linear-gradient(rgba(250, 250, 253, .92), rgba(250, 250, 253, .92)), var(--gl-float); }
-body.engine-gecko[data-design="glass"].theme-light { --mt-fill: rgba(255, 255, 255, calc(.58 + var(--gl-frost, .4) * .3)); }
 
 /* ---------- fallbacks: same composition, solid surfaces ---------- */
 body[data-design="glass"].effects-opaque {
