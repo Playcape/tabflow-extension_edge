@@ -119,6 +119,8 @@ Linux, Node 22, Playwright Chromium (headless):
 - **Clock format:** switching it at 9:30 didn't change the clock. Both formats show "9:30" in German, and the clock only redrew when its digits changed, so the AM/PM marker stayed stale. The 24-hour clock now shows two hour digits (09:30), and the marker is compared too. A scripted run with de-DE at 9:30 flips 9:30 AM → 09:30 → 9:30 AM through the real Settings pills.
 - **Collections:** they looked much darker than the side panels in Firefox, because of the denser fill used without blur. They now wear the side panels' own glass: tint, sheen, rim, inner light and specular edge. The Firefox-only no-blur path is now the setting **Blur behind Collections** (on by default); off, it keeps the panels' tint.
 - **Not measured here:** Firefox frame times with the blur back on. 39 Node regressions, UI and Collection suites passed.
+- **Follow-up, cards grey in Firefox:** the stained cards lost their colours after the v3 colour-cache bump, which dropped all stored colours. In Firefox many icons can only be re-read with the icon-service permission. Earlier caches are now carried over: v2 multi-colour logos take their dominant hue. A new Node test covers this, and a scripted page seeded with only a v2 cache shows every card coloured and removes the old key.
+- **Follow-up, Collections greyer than the panels:** Collections had half the blur and no saturate/brightness pass. They now use the panels' exact filter (computed styles are identical). Stained panes keep a minimum light (`max(.5, --scene-light)`) and are slightly brighter, so they no longer turn muddy on grey, rainy days. 40 Node regressions, UI and Collection suites passed.
 
 ## Remaining browser release checks
 

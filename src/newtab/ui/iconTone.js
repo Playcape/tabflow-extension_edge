@@ -111,3 +111,17 @@ export function knockOutWhite(data, width, height) {
   // Only call it a background if it frames the icon (a decent share of the edge).
   return cleared >= width * 2;
 }
+
+/**
+ * Carry a cached tone over from an earlier cache format. v2 stored
+ * multi-colour logos as {h: 0, c: 0, multi}; under the current rules their
+ * pane takes the dominant colour, which is multi[0] (hues are sorted by
+ * weight). Returns null for anything that isn't a tone.
+ */
+export function upgradeTone(tone) {
+  if (!tone || !Number.isFinite(tone.h) || !Number.isFinite(tone.c)) return null;
+  const multi = Array.isArray(tone.multi) ? tone.multi.filter(Number.isFinite).slice(0, 4) : [];
+  if (!multi.length) return { h: tone.h, c: tone.c };
+  if (tone.c === 0 && multi.length >= 3) return { h: multi[0], c: 0.12, multi };
+  return { h: tone.h, c: tone.c, multi };
+}

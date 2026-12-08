@@ -218,3 +218,15 @@ test('stained glass reads a brand colour from a site icon', async () => {
   // A small coloured accent on a mostly grey icon still counts as mono.
   assert.equal(dominantTone(icon([...fill(480, [120, 120, 120]), ...fill(20, [0, 120, 255])])).c, 0);
 });
+
+test('stained glass keeps colours from the previous cache format', async () => {
+  const { upgradeTone } = await import('../src/newtab/ui/iconTone.js');
+  // v2 single-colour entries carry over unchanged.
+  assert.deepEqual(upgradeTone({ h: 252, c: 0.12 }), { h: 252, c: 0.12 });
+  assert.deepEqual(upgradeTone({ h: 0, c: 0 }), { h: 0, c: 0 });
+  // v2 multi-colour logos (grey) take their dominant hue, keeping all hues for the shine.
+  assert.deepEqual(upgradeTone({ h: 0, c: 0, multi: [25, 140, 220, 85] }), { h: 25, c: 0.12, multi: [25, 140, 220, 85] });
+  // v3 entries pass through.
+  assert.deepEqual(upgradeTone({ h: 30, c: 0.14, multi: [30, 140, 220] }), { h: 30, c: 0.14, multi: [30, 140, 220] });
+  for (const junk of [null, {}, { h: 'x', c: 1 }, 5]) assert.equal(upgradeTone(junk), null);
+});

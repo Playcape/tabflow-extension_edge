@@ -328,15 +328,16 @@ body[data-design="glass"] #collections-area {
   /* No scroll-edge mask here: a mask makes this element the backdrop root and
      the Collections' material would stop blurring the scene. */
 }
-/* Collections wear the same glass as the side panels (tint, sheen, rim,
-   inner light and specular edge), so the whole workspace reads as one family.
-   They only blur less (--mt-filter): there are many of them. */
+/* Collections wear exactly the same glass as the side panels (tint, blur with
+   its brightening and colour lift, sheen, rim, inner light and specular edge),
+   so the whole workspace reads as one family. Without the saturate/brightness
+   pass they looked greyer than the panels. */
 body[data-design="glass"] .collection {
   position: relative;
   padding: var(--r-pad) var(--r-pad) calc(var(--r-pad) + 2px); border-radius: var(--r-outer);
   background: var(--gl-sheen), var(--lq-fill); border: 1px solid transparent;
   box-shadow: var(--lq-rim), var(--lq-lens), var(--lq-drop);
-  backdrop-filter: var(--mt-filter); -webkit-backdrop-filter: var(--mt-filter);
+  backdrop-filter: var(--lq-filter); -webkit-backdrop-filter: var(--lq-filter);
 }
 /* Specular edge, as on the side panels (painted above, so no stacking context is needed). */
 body[data-design="glass"] .collection::after {
@@ -566,6 +567,7 @@ body[data-design="glass"]:not(.effects-static) .hotkey-modal, body[data-design="
    feel in the mouse. Off, Collections skip the blur and keep the side panels'
    own tint, a touch denser to make up for it. The navigation keeps its blur. */
 body.glass-flat-content[data-design="glass"] { --mt-filter: none; }
+body.glass-flat-content[data-design="glass"] .collection { backdrop-filter: none; -webkit-backdrop-filter: none; }
 body.glass-flat-content[data-design="glass"] .collection { --lq-fill: rgba(28, 28, 40, calc(.2 + var(--gl-frost, .4) * .5)); }
 body.glass-flat-content[data-design="glass"].theme-light .collection { --lq-fill: rgba(255, 255, 255, calc(.34 + var(--gl-frost, .4) * .5)); }
 body[data-design="glass"].theme-light .dropdown-menu { background: linear-gradient(rgba(250, 250, 253, .92), rgba(250, 250, 253, .92)), var(--gl-float); }

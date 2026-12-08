@@ -11,7 +11,9 @@
  * fine translucent came, and coloured light cast below. Strength follows
  * the Live scene (--scene-light, 0–1). */
 body[data-design="glass"].glass-stained {
-  --st-light: var(--scene-light, .8);
+  /* Never fully dim: on grey, rainy days the panes still catch some light
+     (below this floor they turned muddy). */
+  --st-light: max(.5, var(--scene-light, .8));
   --st-sun: calc(var(--sun-x, .25) * 100%);
   --st-k: .85;     /* chroma scale: subtle */
   --st-a: .62;     /* pane opacity */
@@ -24,8 +26,8 @@ body[data-design="glass"].glass-stained .tab-card[data-tone-ic] {
   background:
     radial-gradient(130% 115% at var(--st-sun) -25%, oklch(.96 calc(var(--pc) * .45) var(--ic-h, 0) / calc(.05 + .24 * var(--st-light))), transparent 62%),
     linear-gradient(172deg,
-      oklch(.47 var(--pc) var(--ic-h, 0) / var(--st-a)),
-      oklch(.33 calc(var(--pc) * 1.05) calc(var(--ic-h, 0) + 8) / calc(var(--st-a) + .1)));
+      oklch(.5 var(--pc) var(--ic-h, 0) / var(--st-a)),
+      oklch(.36 calc(var(--pc) * 1.05) calc(var(--ic-h, 0) + 8) / calc(var(--st-a) + .1)));
   border: 1.5px solid rgba(6, 6, 10, .5);                                               /* a fine came */
   box-shadow:
     0 0 0 1px rgba(255,255,255,.07),
